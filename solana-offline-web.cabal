@@ -23,10 +23,10 @@ name:               solana-offline-web
 version:            0.1.0.0
 
 -- A short (one-line) description of the package.
--- synopsis:
+synopsis:           Offline Solana web frontend built with Haskell and Miso
 
 -- A longer description of the package.
--- description:
+description:        A browser frontend for Solana Offline, built with Miso in Haskell and compiled to WebAssembly.
 
 -- The license under which the package is released.
 license:            BSD-3-Clause
@@ -48,6 +48,10 @@ build-type:         Simple
 -- Extra doc files to be distributed with the package, such as a CHANGELOG or a README.
 extra-doc-files:    CHANGELOG.md
 
+source-repository head
+    type:             git
+    location:         https://github.com/Solana-Offline/solana-offline-web
+
 -- Extra source files to be distributed with the package, such as examples, or a tutorial module.
 -- extra-source-files:
 
@@ -68,7 +72,11 @@ executable solana-offline-web
     -- other-extensions:
 
     -- Other library packages from which modules are imported.
-    build-depends:    base ^>=4.20.2.0
+    build-depends:    base >=4.20 && <5, miso >=1.15 && <2
+
+    if arch(wasm32)
+        ghc-options:  -no-hs-main -optl-mexec-model=reactor "-optl-Wl,--export=hs_start"
+        cpp-options:  -DWASM
 
     -- Directories containing source files.
     hs-source-dirs:   app
