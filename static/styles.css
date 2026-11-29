@@ -1,5 +1,5 @@
 * { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0 !important; }
-html { scroll-behavior: smooth; }
+html, body { scroll-behavior: smooth; background: #000000; color: #FFFFFF; }
 
 .root {
   --bg:       #000000;

@@ -16,10 +16,17 @@
         entries.forEach((e) => {
           if (e.isIntersecting) e.target.classList.add('is-visible');
         });
-      }, { threshold: 0.08 });
-      const watch = () => document.querySelectorAll('.sec, .card').forEach((el) => observer.observe(el));
+      }, { threshold: 0.01 });
+      const watch = () => {
+        document.querySelectorAll('.sec, .card').forEach((el) => {
+          observer.observe(el);
+          const r = el.getBoundingClientRect();
+          if (r.top < window.innerHeight) el.classList.add('is-visible');
+        });
+      };
       new MutationObserver(watch).observe(document.body, { childList: true, subtree: true });
       watch();
+      setTimeout(() => document.querySelectorAll('.sec, .card').forEach((el) => el.classList.add('is-visible')), 600);
 
       let ticking = false;
       function updateScrollStage() {
