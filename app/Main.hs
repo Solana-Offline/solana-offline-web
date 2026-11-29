@@ -6,9 +6,11 @@ module Main (main) where
 
 import Miso
 import Miso.Lens
+import qualified Miso.CSS as CSS
 import qualified Miso.Html.Element as H
 import qualified Miso.Html.Event as E
 import qualified Miso.Html.Property as P
+import Miso.Subscription.RAF (rAFSubElapsed)
 
 #ifdef WASM
 foreign export javascript "hs_start" main :: IO ()
@@ -20,30 +22,43 @@ main = startApp defaultEvents app
 data Theme = Nocturne | Paper
   deriving (Eq, Show)
 
-newtype Model = Model { modelTheme :: Theme }
+data Model = Model
+  { modelTheme :: Theme
+  , modelStageProgress :: Double
+  }
   deriving (Eq, Show)
 
 data Action
   = ToggleTheme
+  | Tick Double
+  | ReadStageProgress Double
   deriving (Eq, Show)
 
 app :: App Model Action
-app = component (Model Nocturne) updateModel viewModel
+app = (component (Model Nocturne 0) updateModel viewModel)
+  { subs = [rAFSubElapsed 32 Tick] }
 
 updateModel :: Action -> Effect context props Model Action
 updateModel = \case
   ToggleTheme -> this %= toggle
+  Tick _ -> io (ReadStageProgress <$> readScrollProgress)
+  ReadStageProgress progress -> this %= setStageProgress progress
   where
-    toggle (Model Nocturne) = Model Paper
-    toggle (Model Paper)    = Model Nocturne
+    toggle (Model Nocturne progress) = Model Paper progress
+    toggle (Model Paper progress)    = Model Nocturne progress
+
+    setStageProgress progress model =
+      model { modelStageProgress = clamp 0 1 progress }
+
+    clamp lo hi = max lo . min hi
 
 viewModel :: Model -> View context props Model Action
-viewModel (Model theme) =
+viewModel (Model theme progress) =
   H.div_
     [P.class_ (if theme == Paper then "root paper" else "root")]
     [ topBar theme
     , heroSection
-    , scrollStageSection
+    , scrollStageSection progress
     , howItWorksSection
     , stackSection
     , footerSection
@@ -118,8 +133,8 @@ metaItem k v =
     , H.span_ [P.class_ "meta-v"] [label v]
     ]
 
-scrollStageSection :: View context props Model Action
-scrollStageSection =
+scrollStageSection :: Double -> View context props Model Action
+scrollStageSection progress =
   H.section_
     [P.id_ "scroll-stage", P.class_ "scroll-stage-wrap"]
     [ H.div_
@@ -131,18 +146,19 @@ scrollStageSection =
             ]
         , H.div_
             [P.class_ "stage-frame"]
-            [ H.img_ [P.id_ "img-rest", P.class_ "stage-img", P.src_ "/char-rest.png", P.alt_ "Offline node at rest"]
-            , H.img_ [P.id_ "img-open", P.class_ "stage-img", P.src_ "/char-open.png", P.alt_ "Offline node opening BLE channel"]
+            [ H.img_ [P.id_ "img-rest", P.class_ "stage-img", P.src_ "/char-rest.png", P.alt_ "Offline node at rest", CSS.styleInline_ (ms (restImageStyle progress))]
+            , H.img_ [P.id_ "img-open", P.class_ "stage-img", P.src_ "/char-open.png", P.alt_ "Offline node opening BLE channel", CSS.styleInline_ (ms (openImageStyle progress))]
             ]
         , H.div_
             [P.class_ "stage-hud"]
-            [ H.div_ [P.class_ "stage-bar-track"] [H.div_ [P.id_ "stage-bar", P.class_ "stage-bar-fill"] []]
+            [ H.div_ [P.class_ "stage-bar-track"] [H.div_ [P.id_ "stage-bar", P.class_ "stage-bar-fill", CSS.styleInline_ (ms ("width:" ++ show (round (progress * 100) :: Int) ++ "%"))] []]
             , H.div_
                 [P.class_ "stage-phases"]
-                [ H.span_ [P.id_ "phase-1", P.class_ "phase-pill active"] [label "01 COLD SIGN"]
-                , H.span_ [P.id_ "phase-2", P.class_ "phase-pill"] [label "02 BLE LINK"]
-                , H.span_ [P.id_ "phase-3", P.class_ "phase-pill"] [label "03 DEVNET FINAL"]
+                [ H.span_ [P.id_ "phase-1", P.class_ (phaseClass progress 0)] [label "01 COLD SIGN"]
+                , H.span_ [P.id_ "phase-2", P.class_ (phaseClass progress 1)] [label "02 BLE LINK"]
+                , H.span_ [P.id_ "phase-3", P.class_ (phaseClass progress 2)] [label "03 DEVNET FINAL"]
                 ]
+            , H.span_ [P.id_ "stage-caption-live", P.class_ "stage-caption"] [label (stageCaption progress)]
             , H.span_ [P.id_ "stage-caption", P.class_ "stage-caption"] [label "0% · Cold repository: Ed25519 offline signing with Durable Nonce"]
             ]
         ]
@@ -235,3 +251,39 @@ footerSection =
 
 label :: String -> View context props model action
 label = text . ms
+
+restImageStyle :: Double -> String
+restImageStyle progress =
+  "opacity:" ++ show (1 - progress)
+    ++ ";transform:scale(" ++ show (1 + progress * 0.04) ++ ")"
+    ++ ";filter:blur(" ++ show (progress * 2.5) ++ "px)"
+
+openImageStyle :: Double -> String
+openImageStyle progress =
+  "opacity:" ++ show progress
+    ++ ";transform:scale(" ++ show (1.04 - progress * 0.04) ++ ")"
+    ++ ";filter:blur(" ++ show ((1 - progress) * 2.5) ++ "px)"
+
+phaseClass :: Double -> Int -> String
+phaseClass progress phase
+  | phase == 0 && progress < 0.35 = "phase-pill active"
+  | phase == 1 && progress >= 0.35 && progress < 0.8 = "phase-pill active"
+  | phase == 2 && progress >= 0.8 = "phase-pill active"
+  | otherwise = "phase-pill"
+
+stageCaption :: Double -> String
+stageCaption progress
+  | progress < 0.35 = pct ++ " · Cold repository: Ed25519 offline signing with Durable Nonce"
+  | progress < 0.8 = pct ++ " · Opening BLE channel: HELLO + [SL][v1][FRAGMENT][CRC32]"
+  | otherwise = pct ++ " · Verified & persisted: ready for Solana Devnet FINALIZED settlement"
+  where
+    pct = show (round (progress * 100) :: Int) ++ "%"
+
+#ifdef WASM
+foreign import javascript unsafe
+  "(function(){const e=document.getElementById('scroll-stage');if(!e)return 0;const r=e.getBoundingClientRect();const d=Math.max(1,e.offsetHeight-window.innerHeight);return Math.max(0,Math.min(1,(-r.top)/d));})()"
+  readScrollProgress :: IO Double
+#else
+readScrollProgress :: IO Double
+readScrollProgress = pure 0
+#endif

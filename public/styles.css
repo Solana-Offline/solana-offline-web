@@ -87,8 +87,8 @@ td strong { color: var(--ink); }
 .footer-inner { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 
 .sec, .card {
-  opacity: 0;
-  transform: translateY(18px);
+  opacity: 1;
+  transform: none;
   transition: opacity 0.55s ease-out, transform 0.55s ease-out;
 }
 .sec.is-visible, .card.is-visible {
@@ -168,3 +168,4 @@ td strong { color: var(--ink); }
   font-size: 12px;
   color: var(--ink-soft);
 }
+#stage-caption { display: none; }

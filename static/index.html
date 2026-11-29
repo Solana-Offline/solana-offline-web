@@ -11,7 +11,8 @@
   </head>
   <body>
     <script src="/index.js" type="module"></script>
-    <script>
+    <!-- Legacy inline behavior removed: scroll state is now driven by Haskell/Miso. -->
+    <script>/*
       const observer = new IntersectionObserver((entries) => {
         entries.forEach((e) => {
           if (e.isIntersecting) e.target.classList.add('is-visible');
@@ -82,6 +83,6 @@
         }
       });
       bootObserver.observe(document.body, { childList: true, subtree: true });
-    </script>
+    */</script>
   </body>
 </html>
