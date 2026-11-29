@@ -1,6 +1,6 @@
 # Web Experience
 
-![Web Experience](../docs/branding/banner-web.svg)
+![Web Experience](https://raw.githubusercontent.com/Solana-Offline/solana-offline-web/main/static/logo.png)
 
 Landing page construida con Haskell + Miso, con módulos `SolanaOffline.App`, `Data`, `I18n`, `Landing` y `Types`. El paquete declara compilación a WebAssembly cuando el target es `wasm32`; la publicación visible es la landing desplegada en Vercel.
 
