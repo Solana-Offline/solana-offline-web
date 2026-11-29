@@ -160,7 +160,6 @@ scrollStageSection progress =
                 , H.span_ [P.id_ "phase-3", P.class_ (phaseClass progress 2)] [label "03 DEVNET FINAL"]
                 ]
             , H.span_ [P.id_ "stage-caption-live", P.class_ "stage-caption"] [label (stageCaption progress)]
-            , H.span_ [P.id_ "stage-caption", P.class_ "stage-caption"] [label "0% · Cold repository: Ed25519 offline authorization"]
             ]
         ]
     ]
