@@ -3,7 +3,8 @@
 update:
 	wasm32-wasi-cabal update
 
-build: update
+# Refresh the package index explicitly with `make update`; builds do not require it.
+build:
 	wasm32-wasi-cabal build solana-offline-web
 	rm -rf public
 	mkdir -p public

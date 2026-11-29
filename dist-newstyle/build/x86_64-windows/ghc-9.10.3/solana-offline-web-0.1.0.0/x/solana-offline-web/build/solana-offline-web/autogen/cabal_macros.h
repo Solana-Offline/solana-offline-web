@@ -20,6 +20,16 @@
   (major1) == 4 && (major2) <  20 || \
   (major1) == 4 && (major2) == 20 && (minor) <= 2)
 #endif /* MIN_VERSION_base */
+/* package miso-1.15.0.0 */
+#ifndef VERSION_miso
+#define VERSION_miso "1.15.0.0"
+#endif /* VERSION_miso */
+#ifndef MIN_VERSION_miso
+#define MIN_VERSION_miso(major1,major2,minor) (\
+  (major1) <  1 || \
+  (major1) == 1 && (major2) <  15 || \
+  (major1) == 1 && (major2) == 15 && (minor) <= 0)
+#endif /* MIN_VERSION_miso */
 
 /* tool gcc-14.0.6 */
 #ifndef TOOL_VERSION_gcc
