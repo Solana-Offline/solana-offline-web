@@ -7,7 +7,7 @@ module SolanaOffline.I18n
   , settlementMeta, authorizationMeta, transportMeta, cryptoMeta
   , downloadsKicker, downloadsTitle, downloadsBody, pendingPublication
   , verifiedArtifact, releaseVersion, compatibility, instructions, integrityHash, artifactAction
-  , windowsPortable, linuxDeb, linuxPortable, windowsPortableNotes, linuxDebNotes, linuxPortableNotes
+  , windowsPortable, linuxDeb, linuxPortable, androidApk, windowsPortableNotes, linuxDebNotes, linuxPortableNotes, androidApkNotes
   , noInstaller, noSignedApk, noReleaseLink
   , visualizationKicker, visualizationTitle, visualizationBody, visualizationNote
   , stagePrepared, stageAuthorization, stageBluetooth, stageSettlement
@@ -50,14 +50,15 @@ settlementMeta = Copy "Settlement · Devnet / FINALIZED" "Liquidación · Devnet
 
 downloadsKicker = Copy "01 · VERIFIED PREVIEW ARTIFACTS" "01 · ARTEFACTOS DE PREVIEW VERIFICADOS"
 downloadsTitle = Copy "Wallet packages, with publication status made explicit." "Paquetes de wallet, con estado de publicación explícito."
-downloadsBody = Copy "These packages are built and checksum-verified locally from the v0.1.0 manifest. No public binary release is published yet; use the Releases page for publication status and verify SHA-256 before distribution." "Estos paquetes están construidos y verificados localmente desde el manifiesto v0.1.0. Todavía no hay un release público de binarios; consulta la página de Releases y verifica SHA-256 antes de distribuir."
-pendingPublication = Copy "Public release pending" "Release público pendiente"
-verifiedArtifact = Copy "Verified artifact" "Artefacto verificado"; releaseVersion = Copy "Version" "Versión"; compatibility = Copy "Compatibility" "Compatibilidad"; instructions = Copy "Install / run" "Instalar / ejecutar"; integrityHash = Copy "SHA-256" "SHA-256"; artifactAction = Copy "Open Releases page" "Abrir página de Releases"
-windowsPortable = Copy "Windows x64 portable ZIP" "ZIP portátil Windows x64"; linuxDeb = Copy "Linux x64 .deb" "Linux x64 .deb"; linuxPortable = Copy "Linux x64 portable tar.gz" "tar.gz portátil Linux x64"
+downloadsBody = Copy "These packages are built and checksum-verified from the v0.1.0 release. Download your platform package directly and verify SHA-256 before running." "Estos paquetes están compilados y verificados desde el release v0.1.0. Descarga el paquete de tu plataforma directamente y verifica el SHA-256 antes de ejecutar."
+pendingPublication = Copy "v0.1.0 · GitHub Release" "v0.1.0 · GitHub Release"
+verifiedArtifact = Copy "Verified artifact" "Artefacto verificado"; releaseVersion = Copy "Version" "Versión"; compatibility = Copy "Compatibility" "Compatibilidad"; instructions = Copy "Install / run" "Instalar / ejecutar"; integrityHash = Copy "SHA-256" "SHA-256"; artifactAction = Copy "Download package" "Descargar paquete"
+windowsPortable = Copy "Windows x64 portable ZIP" "ZIP portátil Windows x64"; linuxDeb = Copy "Linux x64 .deb" "Linux x64 .deb"; linuxPortable = Copy "Linux x64 portable tar.gz" "tar.gz portátil Linux x64"; androidApk = Copy "Android companion APK" "APK compañero Android"
 windowsPortableNotes = Copy "Windows 10/11 x64; bundled BLE helper. Extract, then run SolanaOffline." "Windows 10/11 x64; incluye helper BLE. Extrae y ejecuta SolanaOffline."
 linuxDebNotes = Copy "Debian/Ubuntu x64; installs under /opt. Native Windows WinRT BLE is not available on Linux." "Debian/Ubuntu x64; instala en /opt. BLE WinRT nativo no está disponible en Linux."
 linuxPortableNotes = Copy "Linux x64; requires Java/JavaFX. Use .sopay files; native BLE is not available on Linux." "Linux x64; requiere Java/JavaFX. Usa archivos .sopay; BLE nativo no está disponible en Linux."
-noInstaller = Copy "Windows installer not published (WiX pending)." "Instalador Windows no publicado (WiX pendiente)."; noSignedApk = Copy "Signed Android APK is not published (release keystore pending)." "APK Android firmado no publicado (keystore de release pendiente)."; noReleaseLink = Copy "Each artifact links to the Releases page; download buttons will activate only after a public release is published." "Cada artefacto enlaza a la página de Releases; los botones de descarga se activarán solo cuando exista un release público."
+androidApkNotes = Copy "Android 8.0+; BLE GATT companion for SOPAY001 verification and pending-settlement state." "Android 8.0+; compañero BLE GATT para verificación SOPAY001 y estado de liquidación pendiente."
+noInstaller = Copy "Windows installer (.exe) is not published yet (WiX pending); use the portable ZIP above." "El instalador Windows (.exe) aún no está publicado (WiX pendiente); usa el ZIP portátil de arriba."; noSignedApk = Copy "Android APK is distributed as a sideloadable v0.1.0 release; verify SHA256SUMS.txt before installing." "El APK de Android se distribuye como release v0.1.0 instalable; verifica SHA256SUMS.txt antes de instalar."; noReleaseLink = Copy "Each button downloads directly from the v0.1.0 GitHub Release assets." "Cada botón descarga directamente los archivos del release v0.1.0 en GitHub."
 
 visualizationKicker = Copy "02 · EXPLANATORY VISUALIZATION" "02 · VISUALIZACIÓN EXPLICATIVA"
 visualizationTitle = Copy "An authorization changes state; the wallet never leaves the owner." "Una autorización cambia de estado; la wallet nunca sale del dueño."

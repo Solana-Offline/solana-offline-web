@@ -23,4 +23,5 @@ const { instance } = await WebAssembly.instantiateStreaming(fetch("/app.wasm"), 
 
 Object.assign(instanceExports, instance.exports);
 wasi.initialize(instance);
+document.getElementById("app-loading")?.remove();
 await instance.exports.hs_start();
