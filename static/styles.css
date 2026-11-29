@@ -95,3 +95,76 @@ td strong { color: var(--ink); }
   opacity: 1;
   transform: translateY(0);
 }
+
+/* Sticky Character Scroll Stage */
+.scroll-stage-wrap {
+  position: relative;
+  height: 190vh;
+  border-bottom: 1px solid var(--rule);
+}
+.scroll-stage-sticky {
+  position: sticky;
+  top: 76px;
+  padding: 36px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.stage-frame {
+  position: relative;
+  width: 100%;
+  height: min(56vh, 460px);
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  overflow: hidden;
+}
+.stage-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  will-change: opacity, transform, filter;
+  transition: opacity 0.06s linear;
+}
+#img-open { opacity: 0; }
+.stage-hud {
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.stage-bar-track {
+  width: 100%;
+  height: 3px;
+  background: var(--rule);
+}
+.stage-bar-fill {
+  width: 0%;
+  height: 100%;
+  background: var(--ink);
+  transition: width 0.06s linear;
+}
+.stage-phases {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.phase-pill {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  padding: 4px 8px;
+  border: 1px solid var(--rule);
+  color: var(--ink-dim);
+}
+.phase-pill.active {
+  background: var(--inv-bg);
+  color: var(--inv-ink);
+  border-color: var(--inv-bg);
+}
+.stage-caption {
+  font-size: 12px;
+  color: var(--ink-soft);
+}

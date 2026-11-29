@@ -43,6 +43,7 @@ viewModel (Model theme) =
     [P.class_ (if theme == Paper then "root paper" else "root")]
     [ topBar theme
     , heroSection
+    , scrollStageSection
     , howItWorksSection
     , stackSection
     , footerSection
@@ -115,6 +116,36 @@ metaItem k v =
     [P.class_ "meta-item"]
     [ H.span_ [P.class_ "meta-k"] [label k]
     , H.span_ [P.class_ "meta-v"] [label v]
+    ]
+
+scrollStageSection :: View context props Model Action
+scrollStageSection =
+  H.section_
+    [P.id_ "scroll-stage", P.class_ "scroll-stage-wrap"]
+    [ H.div_
+        [P.class_ "container scroll-stage-sticky"]
+        [ H.div_
+            [P.class_ "stage-header"]
+            [ H.span_ [P.class_ "sec-num"] [label "INTERACTIVE // NODE STATE TRANSITION"]
+            , H.h2_ [] [label "From cold storage to live BLE channel."]
+            ]
+        , H.div_
+            [P.class_ "stage-frame"]
+            [ H.img_ [P.id_ "img-rest", P.class_ "stage-img", P.src_ "/char-rest.png", P.alt_ "Offline node at rest"]
+            , H.img_ [P.id_ "img-open", P.class_ "stage-img", P.src_ "/char-open.png", P.alt_ "Offline node opening BLE channel"]
+            ]
+        , H.div_
+            [P.class_ "stage-hud"]
+            [ H.div_ [P.class_ "stage-bar-track"] [H.div_ [P.id_ "stage-bar", P.class_ "stage-bar-fill"] []]
+            , H.div_
+                [P.class_ "stage-phases"]
+                [ H.span_ [P.id_ "phase-1", P.class_ "phase-pill active"] [label "01 COLD SIGN"]
+                , H.span_ [P.id_ "phase-2", P.class_ "phase-pill"] [label "02 BLE LINK"]
+                , H.span_ [P.id_ "phase-3", P.class_ "phase-pill"] [label "03 DEVNET FINAL"]
+                ]
+            , H.span_ [P.id_ "stage-caption", P.class_ "stage-caption"] [label "0% · Cold repository: Ed25519 offline signing with Durable Nonce"]
+            ]
+        ]
     ]
 
 howItWorksSection :: View context props Model Action

@@ -20,6 +20,55 @@
       const watch = () => document.querySelectorAll('.sec, .card').forEach((el) => observer.observe(el));
       new MutationObserver(watch).observe(document.body, { childList: true, subtree: true });
       watch();
+
+      let ticking = false;
+      function updateScrollStage() {
+        ticking = false;
+        const stageWrap = document.getElementById("scroll-stage");
+        const imgRest = document.getElementById("img-rest");
+        const imgOpen = document.getElementById("img-open");
+        const stageBar = document.getElementById("stage-bar");
+        const stageCap = document.getElementById("stage-caption");
+        const p1 = document.getElementById("phase-1");
+        const p2 = document.getElementById("phase-2");
+        const p3 = document.getElementById("phase-3");
+        if (!stageWrap || !imgRest || !imgOpen) return;
+
+        const rect = stageWrap.getBoundingClientRect();
+        const scrollable = Math.max(1, stageWrap.offsetHeight - window.innerHeight);
+        const p = Math.min(1, Math.max(0, (-rect.top) / scrollable));
+
+        imgRest.style.opacity = String(1 - p);
+        imgRest.style.transform = `scale(${1 + p * 0.04})`;
+        imgRest.style.filter = `blur(${(p * 2.5).toFixed(2)}px)`;
+
+        imgOpen.style.opacity = String(p);
+        imgOpen.style.transform = `scale(${1.04 - p * 0.04})`;
+        imgOpen.style.filter = `blur(${((1 - p) * 2.5).toFixed(2)}px)`;
+
+        const pct = Math.round(p * 100);
+        if (stageBar) stageBar.style.width = `${pct}%`;
+
+        [p1, p2, p3].forEach((el) => el && el.classList.remove("active"));
+        if (p < 0.35) {
+          if (p1) p1.classList.add("active");
+          if (stageCap) stageCap.textContent = `${pct}% · Cold repository: Ed25519 offline signing with Durable Nonce`;
+        } else if (p < 0.8) {
+          if (p2) p2.classList.add("active");
+          if (stageCap) stageCap.textContent = `${pct}% · Opening BLE channel: HELLO + [SL][v1][FRAGMENT][CRC32]`;
+        } else {
+          if (p3) p3.classList.add("active");
+          if (stageCap) stageCap.textContent = `${pct}% · Verified & persisted: ready for Solana Devnet FINALIZED settlement`;
+        }
+      }
+
+      window.addEventListener("scroll", () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateScrollStage);
+        }
+      }, { passive: true });
+      new MutationObserver(updateScrollStage).observe(document.body, { childList: true, subtree: true });
     </script>
   </body>
 </html>
