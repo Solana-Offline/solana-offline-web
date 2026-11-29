@@ -33,25 +33,61 @@
         ticking = false;
         const stageWrap = document.getElementById("scroll-stage");
         const imgRest = document.getElementById("img-rest");
-        const imgOpen = document.getElementById("img-open");
+        let imgLink = document.getElementById("img-link");
+        let imgFinal = document.getElementById("img-final");
+        const legacyImg = document.getElementById("img-open");
         const stageBar = document.getElementById("stage-bar");
-        const stageCap = document.getElementById("stage-caption");
+        const stageCaps = [
+          document.getElementById("stage-caption-live"),
+          document.getElementById("stage-caption")
+        ].filter(Boolean);
         const p1 = document.getElementById("phase-1");
         const p2 = document.getElementById("phase-2");
         const p3 = document.getElementById("phase-3");
-        if (!stageWrap || !imgRest || !imgOpen) return;
+        if (!stageWrap || !imgRest) return;
+
+        // Keep the visual upgrade working while an older app.wasm is cached.
+        if (!imgLink || !imgFinal) {
+          const frame = imgRest.parentElement;
+          if (frame) {
+            imgRest.src = "/char-rest-v2.png";
+            if (legacyImg) legacyImg.style.display = "none";
+            const makeStageImage = (id, src, alt) => {
+              const image = document.createElement("img");
+              image.id = id;
+              image.className = "stage-img";
+              image.src = src;
+              image.alt = alt;
+              frame.appendChild(image);
+              return image;
+            };
+            imgLink = imgLink || makeStageImage("img-link", "/char-link-v2.png", "BLE transfer state");
+            imgFinal = imgFinal || makeStageImage("img-final", "/char-final-v2.png", "Online settlement state");
+          }
+        }
 
         const rect = stageWrap.getBoundingClientRect();
         const scrollable = Math.max(1, stageWrap.offsetHeight - window.innerHeight);
         const p = Math.min(1, Math.max(0, (-rect.top) / scrollable));
+        const smooth = (a, b, value) => {
+          const t = Math.max(0, Math.min(1, (value - a) / (b - a)));
+          return t * t * (3 - 2 * t);
+        };
 
-        imgRest.style.opacity = String(1 - p);
-        imgRest.style.transform = `scale(${1 + p * 0.04})`;
-        imgRest.style.filter = `blur(${(p * 2.5).toFixed(2)}px)`;
+        imgRest.style.opacity = String(1 - smooth(0.22, 0.38, p));
+        imgRest.style.transform = `scale(${1 + p * 0.012})`;
+        imgRest.style.filter = "none";
 
-        imgOpen.style.opacity = String(p);
-        imgOpen.style.transform = `scale(${1.04 - p * 0.04})`;
-        imgOpen.style.filter = `blur(${((1 - p) * 2.5).toFixed(2)}px)`;
+        if (imgLink) {
+          imgLink.style.opacity = String(smooth(0.23, 0.42, p) * (1 - smooth(0.58, 0.77, p)));
+          imgLink.style.transform = `scale(${1 + Math.abs(p - 0.5) * 0.008})`;
+          imgLink.style.filter = "none";
+        }
+        if (imgFinal) {
+          imgFinal.style.opacity = String(smooth(0.62, 0.82, p));
+          imgFinal.style.transform = `scale(${1.008 - p * 0.008})`;
+          imgFinal.style.filter = "none";
+        }
 
         const pct = Math.round(p * 100);
         if (stageBar) stageBar.style.width = `${pct}%`;
@@ -59,13 +95,13 @@
         [p1, p2, p3].forEach((el) => el && el.classList.remove("active"));
         if (p < 0.35) {
           if (p1) p1.classList.add("active");
-          if (stageCap) stageCap.textContent = `${pct}% · Cold repository: Ed25519 offline signing with Durable Nonce`;
+          stageCaps.forEach((el) => el.textContent = `${pct}% / Signed locally: no network required`);
         } else if (p < 0.8) {
           if (p2) p2.classList.add("active");
-          if (stageCap) stageCap.textContent = `${pct}% · Opening BLE channel: HELLO + [SL][v1][FRAGMENT][CRC32]`;
+          stageCaps.forEach((el) => el.textContent = `${pct}% / Opaque authorization moving over BLE`);
         } else {
           if (p3) p3.classList.add("active");
-          if (stageCap) stageCap.textContent = `${pct}% · Verified & persisted: ready for Solana Devnet FINALIZED settlement`;
+          stageCaps.forEach((el) => el.textContent = `${pct}% / Gateway online: Solana settlement finalized`);
         }
       }
 

@@ -148,17 +148,18 @@ scrollStageSection progress =
             ]
         , H.div_
             [P.class_ "stage-frame"]
-            [ H.img_ [P.id_ "img-rest", P.class_ "stage-img", P.src_ "/char-rest.png", P.alt_ "Offline node at rest", CSS.styleInline_ (ms (restImageStyle progress))]
-            , H.img_ [P.id_ "img-open", P.class_ "stage-img", P.src_ "/char-open.png", P.alt_ "Offline node opening BLE channel", CSS.styleInline_ (ms (openImageStyle progress))]
+            [ H.img_ [P.id_ "img-rest", P.class_ "stage-img", P.src_ "/char-rest-v2.png", P.alt_ "Offline node at rest", CSS.styleInline_ (ms (restImageStyle progress))]
+            , H.img_ [P.id_ "img-link", P.class_ "stage-img", P.src_ "/char-link-v2.png", P.alt_ "Offline node transferring an authorization over BLE", CSS.styleInline_ (ms (linkImageStyle progress))]
+            , H.img_ [P.id_ "img-final", P.class_ "stage-img", P.src_ "/char-final-v2.png", P.alt_ "Gateway completing online Solana settlement", CSS.styleInline_ (ms (finalImageStyle progress))]
             ]
         , H.div_
             [P.class_ "stage-hud"]
             [ H.div_ [P.class_ "stage-bar-track"] [H.div_ [P.id_ "stage-bar", P.class_ "stage-bar-fill", CSS.styleInline_ (ms ("width:" ++ show (round (progress * 100) :: Int) ++ "%"))] []]
             , H.div_
                 [P.class_ "stage-phases"]
-                [ H.span_ [P.id_ "phase-1", P.class_ (phaseClass progress 0)] [label "01 COLD SIGN"]
+                [ H.span_ [P.id_ "phase-1", P.class_ (phaseClass progress 0)] [label "01 OFFLINE SIGN"]
                 , H.span_ [P.id_ "phase-2", P.class_ (phaseClass progress 1)] [label "02 BLE LINK"]
-                , H.span_ [P.id_ "phase-3", P.class_ (phaseClass progress 2)] [label "03 DEVNET FINAL"]
+                , H.span_ [P.id_ "phase-3", P.class_ (phaseClass progress 2)] [label "03 ONLINE FINALITY"]
                 ]
             , H.span_ [P.id_ "stage-caption-live", P.class_ "stage-caption"] [label (stageCaption progress)]
             ]
@@ -282,15 +283,31 @@ snowField =
 
 restImageStyle :: Double -> String
 restImageStyle progress =
-  "opacity:" ++ show (1 - progress)
-    ++ ";transform:scale(" ++ show (1 + progress * 0.04) ++ ")"
-    ++ ";filter:blur(" ++ show (progress * 2.5) ++ "px)"
+  stageImageStyle (1 - smoothStep 0.22 0.38 progress) (1 + progress * 0.012)
 
-openImageStyle :: Double -> String
-openImageStyle progress =
-  "opacity:" ++ show progress
-    ++ ";transform:scale(" ++ show (1.04 - progress * 0.04) ++ ")"
-    ++ ";filter:blur(" ++ show ((1 - progress) * 2.5) ++ "px)"
+linkImageStyle :: Double -> String
+linkImageStyle progress =
+  stageImageStyle
+    (smoothStep 0.23 0.42 progress * (1 - smoothStep 0.58 0.77 progress))
+    (1 + abs (progress - 0.5) * 0.008)
+
+finalImageStyle :: Double -> String
+finalImageStyle progress =
+  stageImageStyle (smoothStep 0.62 0.82 progress) (1.008 - progress * 0.008)
+
+stageImageStyle :: Double -> Double -> String
+stageImageStyle opacity scale =
+  "opacity:" ++ show (clamp01 opacity)
+    ++ ";transform:scale(" ++ show scale ++ ")"
+    ++ ";filter:none"
+
+clamp01 :: Double -> Double
+clamp01 value = max 0 (min 1 value)
+
+smoothStep :: Double -> Double -> Double -> Double
+smoothStep edge0 edge1 value =
+  let t = clamp01 ((value - edge0) / (edge1 - edge0))
+  in t * t * (3 - 2 * t)
 
 phaseClass :: Double -> Int -> String
 phaseClass progress phase
@@ -301,9 +318,9 @@ phaseClass progress phase
 
 stageCaption :: Double -> String
 stageCaption progress
-  | progress < 0.35 = pct ++ " · Cold repository: Ed25519 offline authorization"
-  | progress < 0.8 = pct ++ " · Opening BLE channel: HELLO + [SL][v1][FRAGMENT][CRC32]"
-  | otherwise = pct ++ " · Verified & persisted: ready for Solana Devnet FINALIZED settlement"
+  | progress < 0.35 = pct ++ " / Signed locally: no network required"
+  | progress < 0.8 = pct ++ " / Opaque authorization moving over BLE"
+  | otherwise = pct ++ " / Gateway online: Solana settlement finalized"
   where
     pct = show (round (progress * 100) :: Int) ++ "%"
 
