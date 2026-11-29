@@ -6,7 +6,7 @@ module SolanaOffline.I18n
   , downloadWallet, howItWorks, viewGitHub, deploymentStatus
   , settlementMeta, authorizationMeta, transportMeta, cryptoMeta
   , downloadsKicker, downloadsTitle, downloadsBody, pendingPublication
-  , verifiedArtifact, releaseVersion, compatibility, instructions, integrityHash, artifactAction
+  , verifiedArtifact, releaseVersion, compatibility, instructions, integrityHash, artifactAction, androidReleaseAction
   , windowsPortable, linuxDeb, linuxPortable, androidApk, windowsPortableNotes, linuxDebNotes, linuxPortableNotes, androidApkNotes
   , noInstaller, noSignedApk, noReleaseLink
   , visualizationKicker, visualizationTitle, visualizationBody, visualizationNote
@@ -50,15 +50,15 @@ settlementMeta = Copy "Settlement · Devnet / FINALIZED" "Liquidación · Devnet
 
 downloadsKicker = Copy "01 · VERIFIED PREVIEW ARTIFACTS" "01 · ARTEFACTOS DE PREVIEW VERIFICADOS"
 downloadsTitle = Copy "Wallet packages, with publication status made explicit." "Paquetes de wallet, con estado de publicación explícito."
-downloadsBody = Copy "These packages are built and checksum-verified from the v0.1.0 release. Download your platform package directly and verify SHA-256 before running." "Estos paquetes están compilados y verificados desde el release v0.1.0. Descarga el paquete de tu plataforma directamente y verifica el SHA-256 antes de ejecutar."
-pendingPublication = Copy "v0.1.0 · GitHub Release" "v0.1.0 · GitHub Release"
-verifiedArtifact = Copy "Verified artifact" "Artefacto verificado"; releaseVersion = Copy "Version" "Versión"; compatibility = Copy "Compatibility" "Compatibilidad"; instructions = Copy "Install / run" "Instalar / ejecutar"; integrityHash = Copy "SHA-256" "SHA-256"; artifactAction = Copy "Download package" "Descargar paquete"
+downloadsBody = Copy "Desktop v0.1.0 packages are published with direct download links and checksums. The Android v0.1.0 release page is public, but its APK asset is not exposed yet." "Los paquetes Desktop v0.1.0 están publicados con enlaces directos y checksums. La página Android v0.1.0 es pública, pero su asset APK todavía no está expuesto."
+pendingPublication = Copy "Public release published" "Release público publicado"
+verifiedArtifact = Copy "Verified artifact" "Artefacto verificado"; releaseVersion = Copy "Version" "Versión"; compatibility = Copy "Compatibility" "Compatibilidad"; instructions = Copy "Install / run" "Instalar / ejecutar"; integrityHash = Copy "SHA-256" "SHA-256"; artifactAction = Copy "Download artifact" "Descargar artefacto"; androidReleaseAction = Copy "Open Android release page" "Abrir release Android"
 windowsPortable = Copy "Windows x64 portable ZIP" "ZIP portátil Windows x64"; linuxDeb = Copy "Linux x64 .deb" "Linux x64 .deb"; linuxPortable = Copy "Linux x64 portable tar.gz" "tar.gz portátil Linux x64"; androidApk = Copy "Android companion APK" "APK compañero Android"
 windowsPortableNotes = Copy "Windows 10/11 x64; bundled BLE helper. Extract, then run SolanaOffline." "Windows 10/11 x64; incluye helper BLE. Extrae y ejecuta SolanaOffline."
 linuxDebNotes = Copy "Debian/Ubuntu x64; installs under /opt. Native Windows WinRT BLE is not available on Linux." "Debian/Ubuntu x64; instala en /opt. BLE WinRT nativo no está disponible en Linux."
 linuxPortableNotes = Copy "Linux x64; requires Java/JavaFX. Use .sopay files; native BLE is not available on Linux." "Linux x64; requiere Java/JavaFX. Usa archivos .sopay; BLE nativo no está disponible en Linux."
 androidApkNotes = Copy "Android 8.0+; BLE GATT companion for SOPAY001 verification and pending-settlement state." "Android 8.0+; compañero BLE GATT para verificación SOPAY001 y estado de liquidación pendiente."
-noInstaller = Copy "Windows installer (.exe) is not published yet (WiX pending); use the portable ZIP above." "El instalador Windows (.exe) aún no está publicado (WiX pendiente); usa el ZIP portátil de arriba."; noSignedApk = Copy "Android APK is distributed as a sideloadable v0.1.0 release; verify SHA256SUMS.txt before installing." "El APK de Android se distribuye como release v0.1.0 instalable; verifica SHA256SUMS.txt antes de instalar."; noReleaseLink = Copy "Each button downloads directly from the v0.1.0 GitHub Release assets." "Cada botón descarga directamente los archivos del release v0.1.0 en GitHub."
+noInstaller = Copy "Windows installer (.exe) is not published yet (WiX pending); use the portable ZIP above." "El instalador Windows (.exe) aún no está publicado (WiX pendiente); usa el ZIP portátil de arriba."; noSignedApk = Copy "Android v0.1.0 release is published, but GitHub currently exposes zero APK assets." "El release Android v0.1.0 está publicado, pero GitHub actualmente expone cero assets APK."; noReleaseLink = Copy "Verify SHA-256 after downloading a desktop package. Do not treat the Android release description as an APK download until the asset is visible." "Verifica SHA-256 después de descargar un paquete Desktop. No trates la descripción Android como descarga APK hasta que el asset sea visible."
 
 visualizationKicker = Copy "02 · EXPLANATORY VISUALIZATION" "02 · VISUALIZACIÓN EXPLICATIVA"
 visualizationTitle = Copy "An authorization changes state; the wallet never leaves the owner." "Una autorización cambia de estado; la wallet nunca sale del dueño."

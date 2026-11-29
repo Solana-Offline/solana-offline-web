@@ -1,6 +1,6 @@
 module SolanaOffline.Data
   ( Artifact (..), TrackInfo (..), releaseArtifacts, trackMatrix
-  , programId, programExplorerUrl, reserveExplorerUrl, settleExplorerUrl, githubUrl
+  , programId, programExplorerUrl, reserveExplorerUrl, settleExplorerUrl, githubUrl, androidReleaseUrl
   ) where
 
 import SolanaOffline.I18n
@@ -20,7 +20,7 @@ releaseArtifacts =
   [ Artifact windowsPortable "SolanaOffline-0.1.0-windows-x64-portable.zip" "59.94 MiB" "94b15aba601b6434ebce03811b367e47ace64865d47ed7d7946897913af7e481" windowsPortableNotes (desktopDownloadBase ++ "SolanaOffline-0.1.0-windows-x64-portable.zip")
   , Artifact linuxDeb "SolanaOffline-0.1.0-linux-x64.deb" "59.48 MiB" "105220818b8fd559cef19dd70e586f3eb4d3d551b26d490aba6ed9f59e552f06" linuxDebNotes (desktopDownloadBase ++ "SolanaOffline-0.1.0-linux-x64.deb")
   , Artifact linuxPortable "SolanaOffline-0.1.0-linux-x64-portable.tar.gz" "63.24 MiB" "057aa73700344e91cf62cc7a5e4f94d50a9423c107f42486443e40d321543565" linuxPortableNotes (desktopDownloadBase ++ "SolanaOffline-0.1.0-linux-x64-portable.tar.gz")
-  , Artifact androidApk "SolanaOffline-0.1.0-android.apk" "Android 8.0+ (APK)" "See SHA256SUMS.txt in release" androidApkNotes (androidDownloadBase ++ "SolanaOffline-0.1.0-android.apk")
+  , Artifact androidApk "v0.1.0 release page" "Android 8.0+" "APK asset pending publication" androidApkNotes androidReleaseUrl
   ]
 
 data TrackInfo = TrackInfo
@@ -78,4 +78,4 @@ reserveExplorerUrl = "https://explorer.solana.com/tx/3WkDUEJzzR6fobBa27zsRQebHhy
 settleExplorerUrl = "https://explorer.solana.com/tx/556qsRWVD3qVcUgXdPkjfzn3QSDkYgJDrm1b7FeKriEMj6viMRPQ7rxKEZZucrWMNUm18pB8AbDSUPkr4bRcoktC?cluster=devnet"
 githubUrl = "https://github.com/Solana-Offline/solana-offline-web"
 desktopDownloadBase = "https://github.com/Solana-Offline/solana-offline-desktop/releases/download/v0.1.0/"
-androidDownloadBase = "https://github.com/Solana-Offline/solana-offline-android/releases/download/v0.1.0/"
+androidReleaseUrl = "https://github.com/Solana-Offline/solana-offline-android/releases/tag/v0.1.0"

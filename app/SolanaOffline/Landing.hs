@@ -117,6 +117,7 @@ downloadsSection lang =
             [P.class_ "release-notes"]
             [ H.p_ [] [copyText lang noInstaller]
             , H.p_ [] [copyText lang noSignedApk]
+            , H.a_ ([P.class_ "b-btn", P.class_ "artifact-link"] ++ external androidReleaseUrl) [copyText lang androidReleaseAction]
             , H.p_ [] [copyText lang noReleaseLink]
             ]
         ]
@@ -133,7 +134,7 @@ artifactCard lang artifact =
     , artifactField lang compatibility (artifactSize artifact)
     , artifactField lang instructions (tr lang (artifactNotes artifact))
     , artifactField lang integrityHash (artifactSha256 artifact)
-    , H.a_ ([P.class_ "b-btn", P.class_ "artifact-link"] ++ external (artifactUrl artifact)) [copyText lang artifactAction]
+    , H.a_ ([P.class_ "b-btn", P.class_ "artifact-link"] ++ external (artifactUrl artifact)) [copyText lang (if artifactFilename artifact == "v0.1.0 release page" then androidReleaseAction else artifactAction)]
     ]
 
 artifactField :: Language -> Copy -> String -> LandingView context props
