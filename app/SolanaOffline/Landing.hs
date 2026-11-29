@@ -133,6 +133,7 @@ artifactCard lang artifact =
     , artifactField lang compatibility (artifactSize artifact)
     , artifactField lang instructions (tr lang (artifactNotes artifact))
     , artifactField lang integrityHash (artifactSha256 artifact)
+    , H.a_ ([P.class_ "b-btn", P.class_ "artifact-link"] ++ external (artifactUrl artifact)) [copyText lang artifactAction]
     ]
 
 artifactField :: Language -> Copy -> String -> LandingView context props
