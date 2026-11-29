@@ -56,7 +56,8 @@ viewModel :: Model -> View context props Model Action
 viewModel (Model theme progress) =
   H.div_
     [P.class_ (if theme == Paper then "root paper" else "root")]
-    [ topBar theme
+    [ snowField
+    , topBar theme
     , heroSection
     , scrollStageSection progress
     , systemSection
@@ -99,7 +100,7 @@ heroSection =
             , H.h1_ [] [label "Solana, without an internet connection."]
             , H.p_
                 [P.class_ "sub"]
-                [ label "A self-custody payment system that separates authorization, transport, verification, and settlement: Alice signs offline, Bob receives opaque bytes, and a gateway settles only after the authorization is verified on Solana Devnet."
+                [ label "A self-custody payment system for interchangeable roles: a sender signs offline, a receiver verifies opaque bytes, and any authorized gateway can settle on Solana when connectivity returns."
                 ]
             , H.blockquote_
                 [P.class_ "abstract"]
@@ -172,11 +173,11 @@ systemSection =
         [P.class_ "container"]
         [ H.span_ [P.class_ "sec-num"] [label "01 // SYSTEM MAP"]
         , H.h2_ [] [label "The payment is split into four trust boundaries."]
-        , H.p_ [P.class_ "sub"] [label "Each boundary has a different job. The browser explains the system; it never handles wallet keys or settlement funds."]
+        , H.p_ [P.class_ "sub"] [label "Alice and Bob are only illustrative names. Any sender, receiver, and authorized gateway can take these roles; the browser explains the system but never handles wallet keys or settlement funds."]
         , H.div_
             [P.class_ "grid-4"]
-            [ stepCard "ALICE" "Authorize" "The Desktop Wallet reserves funds and signs one deterministic authorization offline."
-            , stepCard "BOB" "Receive" "The Android node receives opaque bytes over BLE, verifies them without RPC, and persists the verified payload."
+            [ stepCard "SENDER" "Authorize" "A desktop or mobile owner reserves funds and signs one deterministic authorization offline."
+            , stepCard "RECEIVER" "Verify" "A nearby Android or desktop node receives opaque bytes, verifies them without RPC, and persists the result."
             , stepCard "GATEWAY" "Relay" "A gateway pays the transaction fee and submits only the exact authorization accepted by the receiver."
             , stepCard "DEVNET" "Finalize" "OfflineVault verifies the Ed25519 precompile, transitions the PDA once, and settles or refunds on-chain."
             ]
@@ -270,6 +271,14 @@ footerSection =
 
 label :: String -> View context props model action
 label = text . ms
+
+snowField :: View context props Model Action
+snowField =
+  H.div_
+    [P.class_ "snow-field"]
+    [ H.span_ [P.class_ (ms ("snowflake snow-" ++ show n))] []
+    | n <- [1 .. 18 :: Int]
+    ]
 
 restImageStyle :: Double -> String
 restImageStyle progress =
