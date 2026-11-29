@@ -59,6 +59,7 @@ viewModel (Model theme progress) =
     [ topBar theme
     , heroSection
     , scrollStageSection progress
+    , systemSection
     , howItWorksSection
     , stackSection
     , footerSection
@@ -98,11 +99,11 @@ heroSection =
             , H.h1_ [] [label "Solana, without an internet connection."]
             , H.p_
                 [P.class_ "sub"]
-                [ label "Air-gapped SOL transfers signed offline with Durable Nonces, fragmented over Bluetooth Low Energy, verified with Ed25519 on the receiver, and settled on Devnet when connectivity returns."
+                [ label "A self-custody payment system that separates authorization, transport, verification, and settlement: Alice signs offline, Bob receives opaque bytes, and a gateway settles only after the authorization is verified on Solana Devnet."
                 ]
             , H.blockquote_
                 [P.class_ "abstract"]
-                [ label "ABSTRACT — Traditional blockchain payments assume both parties are online. Solana Offline decouples signing from settlement: Alice signs an AdvanceNonceAccount + Transfer transaction offline, streams opaque binary frames over BLE, and Bob verifies and persists the exact signed bytes until Devnet settlement."
+                [ label "ABSTRACT — Traditional blockchain payments assume both parties are online. Solana Offline decouples authorization from settlement: Alice signs a canonical 175-byte message offline, streams opaque bytes over BLE, and Bob verifies and persists the exact authorization until a gateway settles it on Devnet."
                 ]
             , H.div_
                 [P.class_ "cta-row"]
@@ -111,8 +112,8 @@ heroSection =
                 ]
             , H.div_
                 [P.class_ "meta-strip"]
-                [ metaItem "SETTLEMENT" "Solana Devnet (FINALIZED)"
-                , metaItem "NONCE" "Durable Nonce (1 tx / nonce)"
+                [ metaItem "SETTLEMENT" "Solana Devnet / FINALIZED"
+                , metaItem "AUTHORIZATION" "Canonical 175-byte message"
                 , metaItem "TRANSPORT" "BLE GATT / TCP Fallback"
                 , metaItem "CRYPTO" "Ed25519 + SHA-256 + CRC32"
                 ]
@@ -159,7 +160,26 @@ scrollStageSection progress =
                 , H.span_ [P.id_ "phase-3", P.class_ (phaseClass progress 2)] [label "03 DEVNET FINAL"]
                 ]
             , H.span_ [P.id_ "stage-caption-live", P.class_ "stage-caption"] [label (stageCaption progress)]
-            , H.span_ [P.id_ "stage-caption", P.class_ "stage-caption"] [label "0% · Cold repository: Ed25519 offline signing with Durable Nonce"]
+            , H.span_ [P.id_ "stage-caption", P.class_ "stage-caption"] [label "0% · Cold repository: Ed25519 offline authorization"]
+            ]
+        ]
+    ]
+
+systemSection :: View context props Model Action
+systemSection =
+  H.section_
+    [P.class_ "sec"]
+    [ H.div_
+        [P.class_ "container"]
+        [ H.span_ [P.class_ "sec-num"] [label "01 // SYSTEM MAP"]
+        , H.h2_ [] [label "The payment is split into four trust boundaries."]
+        , H.p_ [P.class_ "sub"] [label "Each boundary has a different job. The browser explains the system; it never handles wallet keys or settlement funds."]
+        , H.div_
+            [P.class_ "grid-4"]
+            [ stepCard "ALICE" "Authorize" "The Desktop Wallet reserves funds and signs one deterministic authorization offline."
+            , stepCard "BOB" "Receive" "The Android node receives opaque bytes over BLE, verifies them without RPC, and persists the verified payload."
+            , stepCard "GATEWAY" "Relay" "A gateway pays the transaction fee and submits only the exact authorization accepted by the receiver."
+            , stepCard "DEVNET" "Finalize" "OfflineVault verifies the Ed25519 precompile, transitions the PDA once, and settles or refunds on-chain."
             ]
         ]
     ]
@@ -170,18 +190,18 @@ howItWorksSection =
     [P.id_ "protocol", P.class_ "sec"]
     [ H.div_
         [P.class_ "container"]
-        [ H.span_ [P.class_ "sec-num"] [label "01 // OFFLINE TRANSFER PROTOCOL"]
-        , H.h2_ [] [label "Four stages from air-gap to finality."]
+        [ H.span_ [P.class_ "sec-num"] [label "02 // PAYMENT LIFECYCLE"]
+        , H.h2_ [] [label "From reservation to finalized settlement."]
         , H.p_
             [P.class_ "sub"]
-            [ label "Transport acceptance never equals blockchain finality. Every frame is bounded, checksummed with CRC32, and reassembled with end-to-end SHA-256 verification before an ACK is emitted."
+            [ label "Transport acceptance never equals blockchain finality. The receiver verifies the exact authorization, persists it locally, and only an explicit gateway action can submit settlement to Devnet."
             ]
         , H.div_
             [P.class_ "grid-4"]
-            [ stepCard "01 // PREPARE" "Durable Nonce" "Initialize and cache a Durable Nonce account on Solana Devnet while online. Enforces at most one pending offline transaction per cached nonce."
-            , stepCard "02 // SIGN" "Zero-RPC Signing" "Build a legacy transaction with SystemProgram.AdvanceNonceAccount at index 0 and SystemProgram.Transfer at index 1. Sign offline with Ed25519."
-            , stepCard "03 // STREAM" "Binary BLE Framing" "Fragment into [SL][v1][FRAGMENT][len][body][CRC32] frames over GATT (7A914E00-...) with dynamic ATT MaxPduSize negotiation."
-            , stepCard "04 // SETTLE" "Verify & Finalize" "Receiver verifies Ed25519 signatures and policy offline, persists .tx.bin, emits ACK, and submits raw bytes to Devnet when online."
+            [ stepCard "01 // RESERVE" "Lock the funds" "Alice creates a reservation PDA on OfflineVault while online. Recipient, amount, authority, expiration, and replay state are fixed on-chain."
+            , stepCard "02 // AUTHORIZE" "Sign 175 bytes" "Alice builds the canonical 175-byte authorization and signs it with Ed25519 with zero RPC calls."
+            , stepCard "03 // TRANSFER" "Opaque BLE payload" "Desktop sends bytes through the Rust WinRT adapter. Android reassembles frames, checks SHA-256, verifies policy, persists, and returns ACK."
+            , stepCard "04 // SETTLE" "Finalize or refund" "Bob or a gateway submits Ed25519SigVerify + settle_payment and waits for FINALIZED. Expired reservations can be refunded."
             ]
         ]
     ]
@@ -201,7 +221,7 @@ stackSection =
     [P.id_ "stack", P.class_ "sec"]
     [ H.div_
         [P.class_ "container"]
-        [ H.span_ [P.class_ "sec-num"] [label "02 // ARCHITECTURE & STACK"]
+        [ H.span_ [P.class_ "sec-num"] [label "03 // ARCHITECTURE & EVIDENCE"]
         , H.h2_ [] [label "Multi-platform, strictly decoupled."]
         , H.div_
             [P.class_ "t-wrap"]
@@ -218,11 +238,11 @@ stackSection =
                     ]
                 , H.tbody_
                     []
-                    [ stackRow "Desktop Wallet" "Java 25 + JavaFX + Sava" "Offline transaction builder, Durable Nonce cache, and Devnet gateway."
-                    , stackRow "Android Receiver" "Java 17 + BouncyCastle" "BLE GATT Central, Ed25519 offline verifier, and Devnet settlement."
-                    , stackRow "Native BLE Bridge" "Windows WinRT / Rust" "GATT Server, advertising, and ATT MaxPduSize negotiation."
-                    , stackRow "Smart Contracts" "Rust / Anchor" "On-chain escrow and batch settlement primitives."
-                    , stackRow "Web Landing" "Haskell + Miso (WASM)" "This monograph interface compiled to WebAssembly."
+                    [ stackRow "Desktop Wallet" "Java 25 + JavaFX + Sava" "Self-custody reservation, offline authorization, encrypted local storage, and gateway settlement."
+                    , stackRow "Android Receiver" "Java 17 + BouncyCastle" "BLE Central, offline Ed25519 verification, persistence, and optional Devnet gateway."
+                    , stackRow "Native Transport" "Rust + WinRT BLE" "Opaque byte transport over GATT with deterministic SOLANA_BLE_IPC/1 integration."
+                    , stackRow "OfflineVault" "Rust + Anchor" "Canonical 175-byte authorization, Ed25519 sysvar verification, PDA replay protection, settle and refund."
+                    , stackRow "Web Landing" "Haskell + Miso (WASM)" "A visual protocol map for the complete offline-to-finalized lifecycle."
                     ]
                 ]
             ]
@@ -273,7 +293,7 @@ phaseClass progress phase
 
 stageCaption :: Double -> String
 stageCaption progress
-  | progress < 0.35 = pct ++ " · Cold repository: Ed25519 offline signing with Durable Nonce"
+  | progress < 0.35 = pct ++ " · Cold repository: Ed25519 offline authorization"
   | progress < 0.8 = pct ++ " · Opening BLE channel: HELLO + [SL][v1][FRAGMENT][CRC32]"
   | otherwise = pct ++ " · Verified & persisted: ready for Solana Devnet FINALIZED settlement"
   where
